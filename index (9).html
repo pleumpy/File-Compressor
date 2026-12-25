@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slim PDF — PDF compressor</title>
+<meta name="claude:search" content="Slim PDF is a PDF compressor that shrinks file size. Drop in PDFs, pick a method and quality level, and download smaller copies. Files are processed in your own browser.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ff;--glow:#e4dcff;--card:#fff;--ink:#17132b;--mute:#645f7d;--line:#e4e0f2;--accent:#5b3df5;--on:#fff;--soft:#f0edff;--ok:#0c7a55;--okbg:#e0f6ec;--bad:#c0304a;--shadow:0 18px 40px -24px rgba(48,30,130,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#100e1a;--glow:#261d52;--card:#1a1728;--ink:#f0eefb;--mute:#a7a2bf;--line:#302b45;--accent:#9d88ff;--on:#140f2e;--soft:#262040;--ok:#5fdcaa;--okbg:#12362a;--bad:#ff8497;--shadow:0 18px 40px -24px #000}}
+:root[data-theme="dark"]{--bg:#100e1a;--glow:#261d52;--card:#1a1728;--ink:#f0eefb;--mute:#a7a2bf;--line:#302b45;--accent:#9d88ff;--on:#140f2e;--soft:#262040;--ok:#5fdcaa;--okbg:#12362a;--bad:#ff8497;--shadow:0 18px 40px -24px #000}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 420px at 50% -80px,var(--glow),transparent) no-repeat,var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+button{font:inherit;cursor:pointer}p{margin:0}
+h1,h2{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;margin:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px 56px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px "Bricolage Grotesque",Inter,sans-serif}
+.brand i{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--on);display:grid;place-items:center}
+.badge{font-size:13px;font-weight:500;color:var(--ok);background:var(--okbg);padding:5px 12px;border-radius:99px}
+header{text-align:center;padding:48px 0 32px}
+h1{font-size:clamp(36px,6vw,58px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--accent)}
+header p{color:var(--mute);font-size:17px;margin-top:14px}
+</style>
+<nav>
+  <div class="brand"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v7m-4-3 4 3 4-3M12 22v-7m-4 3 4-3 4 3M4 12h16"/></svg></i>Slim PDF</div>
+  <span class="badge">&#128274; Files never leave your device</span>
+</nav>
+<header>
+  <h1>Make your PDFs <em>lighter</em></h1>
+  <p>Compress right in your browser. No sign-up, no uploads.</p>
+</header>
+
+<style>
+main{display:grid;gap:20px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+@media (max-width:760px){main{grid-template-columns:minmax(0,1fr)}header{padding:32px 0 24px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+#drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:52px 20px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;transition:border-color .15s,background-color .15s}
+#drop.over,#drop:hover,#drop:focus-within{border-color:var(--accent);background:var(--soft)}
+#drop svg{color:var(--accent);margin-bottom:8px}
+#drop b{font:600 21px "Bricolage Grotesque",Inter,sans-serif}
+.pick{margin-top:12px;background:var(--ink);color:var(--card);padding:9px 22px;border-radius:99px;font-weight:600}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.mute{color:var(--mute);font-size:14px}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#list:not(:empty){margin-top:16px}
+#list li{border:1px solid var(--line);border-radius:14px;padding:14px}
+.name{font-weight:600;overflow-wrap:anywhere}
+.status{font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.status.good{color:var(--ok);font-weight:600}.status.bad{color:var(--bad)}
+.bar{height:8px;border-radius:9px;background:var(--soft);margin-top:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:9px}
+.act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.act button{padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mute);font-weight:500}
+.act button.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font:600 17px "Bricolage Grotesque",Inter,sans-serif;padding:0;margin-bottom:10px}
+.methods{display:grid;gap:8px}
+.methods label{display:flex;gap:12px;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer}
+.methods input{accent-color:var(--accent);margin:4px 0 0}
+.methods b{display:block;font-weight:600}.methods small{display:block;color:var(--mute);font-size:13px}
+.methods label:has(:checked){border-color:var(--accent);background:var(--soft)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.levels label{position:relative;text-align:center;cursor:pointer}
+.levels input{position:absolute;opacity:0;width:1px;height:1px}
+.levels span{display:block;padding:8px 4px;border-radius:9px;font-weight:500;font-size:14px}
+.levels :checked+span{background:var(--card);color:var(--accent);font-weight:600;box-shadow:0 2px 8px rgba(30,20,80,.15)}
+.levels :focus-visible+span{outline:3px solid var(--accent)}
+#hint{margin:8px 0 0}
+#go{width:100%;padding:15px;border:0;border-radius:14px;background:var(--accent);color:var(--on);font-weight:600;font-size:16px}
+#go:disabled{background:var(--soft);color:var(--mute);cursor:default}
+</style>
+<main>
+  <section class="panel">
+    <label id="drop">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7zM14 2v5h5M12 18v-7m-3 3 3-3 3 3"/></svg>
+      <b>Drop your PDFs here</b>
+      <span class="mute">You can add several at once</span>
+      <span class="pick">Choose files</span>
+      <input id="file" type="file" accept="application/pdf,.pdf" multiple>
+    </label>
+    <ul id="list" aria-live="polite"></ul>
+  </section>
+  <aside class="panel">
+    <fieldset><legend>Method</legend><div class="methods">
+      <label><input type="radio" name="mode" value="keep" checked><span><b>Keep text</b><small>Shrinks JPEG images only. Text stays selectable and searchable.</small></span></label>
+      <label><input type="radio" name="mode" value="raster"><span><b>Flatten pages</b><small>Best for scans. Text can't be selected; links and forms are removed.</small></span></label>
+    </div></fieldset>
+    <fieldset><legend>Compression</legend><div class="levels">
+      <label><input type="radio" name="level" value="light"><span>Light</span></label>
+      <label><input type="radio" name="level" value="mid" checked><span>Balanced</span></label>
+      <label><input type="radio" name="level" value="small"><span>Strong</span></label>
+    </div><p id="hint" class="mute">A good mix of size and quality.</p></fieldset>
+    <button id="go" disabled>Compress PDF</button>
+  </aside>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script type="module">
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.530/';
+const LEVELS = {
+  light: {q:.82, max:2200, dpi:150},
+  mid:   {q:.68, max:1600, dpi:120},
+  small: {q:.45, max:1100, dpi:80}
+};
+const $ = id => document.getElementById(id);
+const fileInput = $('file'), drop = $('drop'), go = $('go'), list = $('list');
+let items = [], busy = false, pdfjs;
+
+// Inside Claude, downloads go through the host; as a normal website, through a link.
+const hosted = window.claude?.use ? window.claude.use('downloads') : undefined;
+
+const size = n => n < 1048576 ? Math.max(1, Math.round(n/1024)) + ' KB' : (n/1048576).toFixed(2) + ' MB';
+const outName = n => n.replace(/\.pdf$/i, '') + '-compressed.pdf';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+function addFiles(files) {
+  for (const f of files) {
+    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') continue;
+    const li = el('li'), status = el('div', 'status', size(f.size) + ' · Ready'), act = el('div', 'act');
+    const item = {file:f, li, status, act};
+    const rm = el('button', '', 'Remove');
+    rm.onclick = () => { if (busy) return; items = items.filter(i => i !== item); li.remove(); go.disabled = !items.length; };
+    act.append(rm);
+    li.append(el('div', 'name', f.name), status, act);
+    list.append(li); items.push(item);
+  }
+  go.disabled = busy || !items.length;
+}
+fileInput.onchange = () => { addFiles(fileInput.files); fileInput.value = ''; };
+for (const t of ['dragenter','dragover']) drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); });
+for (const t of ['dragleave','drop']) drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); });
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => e.preventDefault());
+
+const toJpeg = (canvas, q) => new Promise((ok, no) => canvas.toBlob(
+  b => b ? b.arrayBuffer().then(a => ok(new Uint8Array(a))) : no(new Error('canvas')), 'image/jpeg', q));
+
+// Mode 1: re-encode embedded JPEG images; everything else is left as it is.
+async function keepText(bytes, lv, progress) {
+  const {PDFDocument, PDFName, PDFRawStream, PDFArray} = PDFLib;
+  const doc = await PDFDocument.load(bytes, {updateMetadata:false});
+  const ctx = doc.context, N = s => PDFName.of(s);
+  const safeColor = v => {
+    const cs = ctx.lookup(v);
+    if (cs === N('DeviceRGB') || cs === N('DeviceGray')) return true;
+    if (cs instanceof PDFArray && cs.lookup(0) === N('ICCBased')) {
+      const n = cs.lookup(1).dict.lookup(N('N'))?.asNumber();
+      return n === 1 || n === 3;
+    }
+    return false;
+  };
+  const images = ctx.enumerateIndirectObjects().filter(([, o]) => {
+    if (!(o instanceof PDFRawStream) || o.dict.lookup(N('Subtype')) !== N('Image')) return false;
+    let f = o.dict.lookup(N('Filter'));
+    if (f instanceof PDFArray && f.size() === 1) f = f.lookup(0);
+    return f === N('DCTDecode') && safeColor(o.dict.get(N('ColorSpace')))
+      && !o.dict.has(N('Mask')) && !o.dict.has(N('Decode')) && !o.dict.has(N('ImageMask'));
+  });
+  let done = 0;
+  for (const [ref, obj] of images) {
+    progress(`Shrinking image ${++done} of ${images.length}`);
+    try {
+      const bmp = await createImageBitmap(new Blob([obj.contents], {type:'image/jpeg'}), {imageOrientation:'none'});
+      const W = obj.dict.lookup(N('Width')).asNumber(), H = obj.dict.lookup(N('Height')).asNumber();
+      if (bmp.width !== W || bmp.height !== H) continue;
+      const s = Math.min(1, lv.max / Math.max(W, H));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(W*s)); c.height = Math.max(1, Math.round(H*s));
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      bmp.close();
+      const jpg = await toJpeg(c, lv.q);
+      if (jpg.length >= obj.contents.length) continue;
+      const dict = obj.dict.clone(ctx);
+      dict.set(N('Width'), ctx.obj(c.width));
+      dict.set(N('Height'), ctx.obj(c.height));
+      dict.set(N('ColorSpace'), N('DeviceRGB'));
+      dict.set(N('BitsPerComponent'), ctx.obj(8));
+      dict.set(N('Filter'), N('DCTDecode'));
+      dict.delete(N('DecodeParms'));
+      ctx.assign(ref, PDFRawStream.of(dict, jpg));
+    } catch (e) { console.warn('skipped image', e); }
+  }
+  progress('Saving…');
+  return doc.save({useObjectStreams:true});
+}
+
+// Mode 2: draw every page and rebuild the PDF from JPEGs.
+async function raster(bytes, lv, progress) {
+  if (!pdfjs) {
+    pdfjs = await import(PDFJS + 'legacy/build/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + 'legacy/build/pdf.worker.min.mjs';
+  }
+  const task = pdfjs.getDocument({data:bytes.slice(), cMapUrl:PDFJS+'cmaps/', cMapPacked:true,
+    standardFontDataUrl:PDFJS+'standard_fonts/', wasmUrl:PDFJS+'wasm/', iccUrl:PDFJS+'iccs/'});
+  try {
+    const src = await task.promise, out = await PDFLib.PDFDocument.create();
+    for (let n = 1; n <= src.numPages; n++) {
+      progress(`Converting page ${n} of ${src.numPages}`);
+      const page = await src.getPage(n), base = page.getViewport({scale:1});
+      // cap the canvas so very large pages do not exhaust memory
+      const scale = Math.min(lv.dpi/72, Math.sqrt(12e6 / (base.width*base.height)));
+      const vp = page.getViewport({scale});
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      await page.render({canvas:c, canvasContext:c.getContext('2d'), viewport:vp, background:'#fff'}).promise;
+      const img = await out.embedJpg(await toJpeg(c, lv.q));
+      out.addPage([base.width, base.height]).drawImage(img, {x:0, y:0, width:base.width, height:base.height});
+      page.cleanup(); c.width = c.height = 0;
+    }
+    progress('Saving…');
+    return await out.save({useObjectStreams:true});
+  } finally { await task.destroy(); }
+}
+
+async function save(item, button) {
+  const filename = outName(item.file.name), blob = new Blob([item.result], {type:'application/pdf'});
+  const note = item.act.querySelector('.note') || item.act.appendChild(el('span', 'note status'));
+  note.textContent = '';
+  button.disabled = true;
+  try {
+    const downloads = hosted ? await hosted : undefined;
+    if (downloads) await downloads.save({filename, data:blob});
+    else if (hosted) note.textContent = 'Downloads are not available in this view.';
+    else {
+      const a = el('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+  } catch (e) { note.textContent = 'File not saved. Please try again.'; }
+  button.disabled = false;
+}
+
+const HINTS = {light:'Sharpest result, smallest saving.', mid:'A good mix of size and quality.', small:'Smallest file, softer images.'};
+for (const r of document.querySelectorAll('[name=level]')) r.onchange = () => $('hint').textContent = HINTS[r.value];
+
+go.onclick = async () => {
+  busy = true; go.disabled = true; fileInput.disabled = true;
+  const mode = document.querySelector('[name=mode]:checked').value;
+  const lv = LEVELS[document.querySelector('[name=level]:checked').value];
+  for (const item of [...items]) {
+    const {file, status, act} = item;
+    const progress = t => status.textContent = t;
+    status.className = 'status'; progress('Reading file…');
+    act.querySelectorAll('.main,.note').forEach(b => b.remove());
+    item.li.querySelector('.bar')?.remove();
+    try {
+      if (!window.PDFLib) throw new Error('lib');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      // pdf-lib also rejects password-protected files before either mode runs
+      await PDFLib.PDFDocument.load(bytes, {updateMetadata:false});
+      const out = await (mode === 'keep' ? keepText : raster)(bytes, lv, progress);
+      if (out.length >= file.size * .99) {
+        progress(`${size(file.size)} · Already as small as this method can make it. Keep your original` +
+          (mode === 'keep' ? ', or try “Flatten pages”.' : '.'));
+        continue;
+      }
+      item.result = out;
+      status.className = 'status good';
+      progress(`${size(file.size)} → ${size(out.length)} · ${Math.round((1 - out.length/file.size)*100)}% smaller`);
+      const b = el('button', 'main', 'Download');
+      b.onclick = () => save(item, b);
+      act.prepend(b);
+      const bar = el('div', 'bar'), fill = el('span');
+      bar.setAttribute('aria-hidden', 'true');
+      fill.style.width = (out.length / file.size * 100) + '%';
+      bar.append(fill); item.li.insertBefore(bar, act);
+    } catch (e) {
+      console.error(e);
+      status.className = 'status bad';
+      progress(/encrypt|password/i.test(e.message + e.name) ? 'This PDF is password-protected. Remove the password first.'
+        : e.message === 'lib' ? 'The compressor did not load. Check your connection and refresh.'
+        : 'Compression failed. The file may be damaged or too large.');
+    }
+  }
+  busy = false; fileInput.disabled = false; go.disabled = !items.length;
+};
+</script>
+</body>
+</html>
